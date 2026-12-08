@@ -29,8 +29,11 @@ if [ "${DB_CONNECTION:-mysql}" = "mysql" ]; then
     done
 fi
 
-# Bersihkan cache lama terlebih dahulu agar perubahan .env terbaca saat restart
-php artisan optimize:clear
+# Bersihkan cache file lama (tanpa menyentuh tabel database cache yang belum dimigrasi)
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+php artisan event:clear
 
 # Buat symlink storage jika belum ada
 if [ ! -L /var/www/html/public/storage ]; then
@@ -40,7 +43,8 @@ fi
 # Migrasi database otomatis pada setiap start/restart image baru
 php artisan migrate --force
 
-# Cache konfigurasi, route, event, dan view untuk performa production
+# Bersihkan cache aplikasi (tabel cache sudah ada) lalu cache ulang untuk production
+php artisan optimize:clear
 php artisan optimize
 
 # Pastikan www-data memiliki akses tulis ke logs, framework cache, dan storage
