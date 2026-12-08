@@ -1,0 +1,25 @@
+services:
+    app-sipus:
+        image: ghcr.io/yayasan-putra-harapan/sipus:latest
+        container_name: app_sipus
+        restart: unless-stopped
+        env_file:
+            - .env
+        volumes:
+            - ./.env:/var/www/html/.env
+            - sipus_storage_data:/var/www/html/storage/app/public
+        networks:
+            - web-gateway
+            - db-network
+        labels:
+            - 'com.centurylinklabs.watchtower.enable=true'
+
+volumes:
+    sipus_storage_data:
+        name: sipus_storage_data
+
+networks:
+    web-gateway:
+        external: true
+    db-network:
+        external: true
