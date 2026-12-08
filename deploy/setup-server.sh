@@ -106,13 +106,17 @@ fi
 # 2. Siapkan direktori target di server
 info "Menyiapkan direktori ${APP_DIR}..."
 if [ ! -d "$APP_DIR" ]; then
-    sudo mkdir -p "$APP_DIR"
-    sudo chown -R "$USER:$USER" "$APP_DIR"
+    if ! mkdir -p "$APP_DIR" 2>/dev/null; then
+        sudo mkdir -p "$APP_DIR"
+        sudo chown -R "$USER:$USER" "$APP_DIR"
+    fi
 fi
 
 # 3. Tulis docker-compose.yml
 if [ -f "${SCRIPT_DIR}/docker-compose.yml" ]; then
-    cp "${SCRIPT_DIR}/docker-compose.yml" "${APP_DIR}/docker-compose.yml"
+    if [ ! "${SCRIPT_DIR}/docker-compose.yml" -ef "${APP_DIR}/docker-compose.yml" ]; then
+        cp "${SCRIPT_DIR}/docker-compose.yml" "${APP_DIR}/docker-compose.yml"
+    fi
 else
     cat > "${APP_DIR}/docker-compose.yml" <<EOF
 services:
