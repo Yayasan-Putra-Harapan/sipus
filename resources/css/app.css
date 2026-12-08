@@ -12,6 +12,7 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display-serif: 'Georgia', 'Cambria', 'Times New Roman', Times, serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -133,11 +134,58 @@
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@keyframes sipus-float {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes sipus-orbit-slow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-sipus-float {
+    animation: sipus-float 5.5s ease-in-out infinite;
+}
+
+.animate-sipus-float-delayed {
+    animation: sipus-float 6.5s ease-in-out 1.2s infinite;
+}
+
+.animate-sipus-orbit {
+    animation: sipus-orbit-slow 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .animate-sipus-float,
+    .animate-sipus-float-delayed,
+    .animate-sipus-orbit {
+        animation: none;
     }
 }
