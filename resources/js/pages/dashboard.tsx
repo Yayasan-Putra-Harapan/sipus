@@ -1,25 +1,56 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
-import { dashboard } from '@/routes';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { CheckCircle2, LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { dashboard, logout } from '@/routes';
 
 export default function Dashboard() {
+    const { auth } = usePage().props;
+
     return (
         <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+            <Head title="Dashboard — SIPus" />
+            <div className="flex flex-1 items-center justify-center p-6">
+                <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-[#0F1B33]">
+                    <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        <CheckCircle2 className="size-6" />
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                    <h1 className="mt-4 text-xl font-bold text-[#0F2143] dark:text-white">
+                        Login Berhasil
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        Halaman sementara untuk verifikasi autentikasi MDM.
+                    </p>
+
+                    <div className="mt-5 space-y-1.5 rounded-xl bg-slate-50 p-4 text-left text-sm dark:bg-slate-900/70">
+                        <p>
+                            <span className="text-slate-500">Nama:</span>{' '}
+                            <strong className="text-[#0F2143] dark:text-white">
+                                {auth.user.name}
+                            </strong>
+                        </p>
+                        <p>
+                            <span className="text-slate-500">Akun:</span>{' '}
+                            <span className="text-slate-700 dark:text-slate-200">
+                                {auth.user.email ?? auth.user.username ?? '-'}
+                            </span>
+                        </p>
+                        <p>
+                            <span className="text-slate-500">Role:</span>{' '}
+                            <span className="font-mono text-xs font-semibold text-[#25539E] dark:text-sky-300">
+                                {auth.user.role ?? '-'}
+                            </span>
+                        </p>
                     </div>
-                    <div className="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                    <div className="mt-6">
+                        <Button variant="outline" className="w-full" asChild>
+                            <Link href={logout()} method="post" as="button">
+                                <LogOut className="size-4" />
+                                <span>Keluar</span>
+                            </Link>
+                        </Button>
                     </div>
-                </div>
-                <div className="relative min-h-screen flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
                 </div>
             </div>
         </>

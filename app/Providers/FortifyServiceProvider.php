@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Exceptions\MdmApiException;
+use App\Models\User;
+use App\Services\Mdm\MdmAuthService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -41,6 +45,31 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $login = trim($request->string(Fortify::username())->toString());
+            $password = $request->string('password')->toString();
+
+            if ($login === '' || $password === '') {
+                return null;
+            }
+
+            try {
+                $result = app(MdmAuthService::class)->authenticate(
+                    login: $login,
+                    password: $password,
+                    deviceName: $request->userAgent(),
+                );
+            } catch (MdmApiException $exception) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => $exception->getMessage(),
+                ]);
+            }
+
+            $request->session()->put('mdm_access_token', $result['token']);
+
+            return $result['user'];
+        });
     }
 
     /**

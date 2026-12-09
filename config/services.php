@@ -38,6 +38,8 @@ return [
     'mdm' => [
         'base_url' => env('MDM_API_BASE_URL', 'http://app_master_data/api/v1'),
         'token' => env('MDM_API_TOKEN'),
+        'timeout' => (int) env('MDM_API_TIMEOUT', 30),
+        'verify_ssl' => (bool) env('MDM_API_VERIFY_SSL', true),
     ],
 
 ];
