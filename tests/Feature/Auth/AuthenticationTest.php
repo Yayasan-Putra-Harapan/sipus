@@ -1,8 +1,30 @@
+
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
+
+function fakeMdmLogin(array $overrides = []): void
+{
+    Http::fake([
+        '*/auth/login' => Http::response([
+            'data' => [
+                'token' => 'test-mdm-access-token',
+                'token_type' => 'Bearer',
+                'user' => array_merge([
+                    'id' => 1001,
+                    'name' => 'Test User',
+                    'username' => 'testuser',
+                    'email' => 'test@example.com',
+                    'role' => 'guru',
+                    'is_aktif' => true,
+                ], $overrides),
+            ],
+        ], 200),
+    ]);
+}
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -10,16 +32,23 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+test('users can authenticate using the MDM login screen', function () {
+    fakeMdmLogin();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
-        'password' => 'password',
+        'email' => 'test@example.com',
+        'password' => 'mdm-password',
     ]);
 
     $this->assertAuthenticated();
+
     $response->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertDatabaseHas('users', [
+        'mdm_user_id' => 1001,
+        'email' => 'test@example.com',
+        'role' => 'guru',
+    ]);
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {
@@ -30,11 +59,18 @@ test('users with two factor enabled are redirected to two factor challenge', fun
         'confirmPassword' => true,
     ]);
 
-    $user = User::factory()->withTwoFactor()->create();
+    $user = User::factory()->withTwoFactor()->create([
+        'mdm_user_id' => 1001,
+    ]);
+
+    fakeMdmLogin([
+        'id' => 1001,
+        'email' => $user->email,
+    ]);
 
     $response = $this->post(route('login'), [
-        'email' => $user->email,
-        'password' => 'password',
+        'email' => 'test@example.com',
+        'password' => 'mdm-password',
     ]);
 
     $response->assertRedirect(route('two-factor.login'));
@@ -42,11 +78,15 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $this->assertGuest();
 });
 
-test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+test('users can not authenticate with invalid MDM credentials', function () {
+    Http::fake([
+        '*/auth/login' => Http::response([
+            'message' => 'Kredensial tidak valid.',
+        ], 401),
+    ]);
 
     $this->post(route('login.store'), [
-        'email' => $user->email,
+        'email' => 'test@example.com',
         'password' => 'wrong-password',
     ]);
 
@@ -64,12 +104,12 @@ test('users can logout', function () {
 });
 
 test('users are rate limited', function () {
-    $user = User::factory()->create();
+    $email = 'test@example.com';
 
-    RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+    RateLimiter::increment(md5('login'.implode('|', [$email, '127.0.0.1'])), amount: 5);
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'email' => $email,
         'password' => 'wrong-password',
     ]);
 

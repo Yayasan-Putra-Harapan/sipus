@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Models\User;
@@ -22,9 +23,11 @@ test('two factor challenge can be rendered', function () {
 
     $user = User::factory()->withTwoFactor()->create();
 
-    $this->post(route('login'), [
-        'email' => $user->email,
-        'password' => 'password',
+    // Simulasikan pengguna yang sudah melewati autentikasi MDM
+    // dan sedang berada pada tahap verifikasi dua faktor.
+    $this->withSession([
+        'login.id' => $user->getKey(),
+        'login.remember' => false,
     ]);
 
     $this->get(route('two-factor.login'))
