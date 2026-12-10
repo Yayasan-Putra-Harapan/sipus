@@ -30,8 +30,8 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="48x48">
-        <link rel="icon" href="/Asset/logoyayasan.png" type="image/png">
+        <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+        <link rel="icon" href="/Asset/logoyayasan.png?v=2" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @fonts
